@@ -1,6 +1,6 @@
-import { terms } from './terms.js?v=20261229c'
-import { games } from './games.js?v=20261229c'
-import { bands, specials, extras, money, payment, quote, readYen } from './fees.js?v=20261229c'
+import { terms } from './terms.js?v=20261230a'
+import { games } from './games.js?v=20261230a'
+import { bands, specials, extras, money, payment, quote, readYen } from './fees.js?v=20261230a'
 
 const $ = id => document.getElementById(id)
 const mobile = matchMedia('(max-width: 760px)')
@@ -337,7 +337,6 @@ for (const key of ['total', 'price']) {
   })
 }
 function navigate() {
-  measureHeader()
   const { page, current, items } = readLocation()
   const direct = current && ['terms', 'games'].includes(page) && current !== items[0]
   render()
@@ -345,12 +344,6 @@ function navigate() {
 }
 
 const header = document.querySelector('header')
-function measureHeader() {
-  const height = header.offsetHeight
-  header.classList.toggle('tall', height > window.innerHeight / 3)
-  document.documentElement.style.setProperty('--bar-height', header.classList.contains('tall') ? '0px' : height + 'px')
-}
-if ('ResizeObserver' in window) new ResizeObserver(measureHeader).observe(header)
 header.addEventListener('click', event => {
   const link = event.target.closest('a')
   if (link && link.hash === location.hash) window.scrollTo(0, 0)
