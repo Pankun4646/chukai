@@ -92,7 +92,7 @@ main { padding: clamp(30px, 4.4vw, 56px) 0 55px; flex: 1 }
 .more svg { color: currentColor; transform: rotate(90deg) }
 .answer { min-width: 0; padding-top: 6px }
 .answer h2 { font-size: clamp(1.3rem, 2.4vw, 1.56rem) }
-.answer > p, .quote p, details p, .timeline p { line-height: 1.82 }
+.answer > p, .quote p, details p, .timeline p { line-height: 1.82; text-wrap: pretty }
 .quote { margin-top: 10px }
 .quote > p { padding: 18px 21px; background: var(--tint); white-space: pre-line; border-radius: 14px 14px 14px 3px; user-select: text }
 .quote > button { margin-top: 14px }

@@ -197,7 +197,7 @@ function render(focusId, scroll = false) {
   const browse = page === 'terms' || page === 'games'
   activePage = page
   resetNotice()
-  document.title = (browse && current ? current.name : names[page]) + '｜ぱんの仲介ガイド'
+  document.title = location.hash ? (browse && current ? current.name : names[page]) + '｜ぱんの仲介ガイド' : 'ぱんの仲介ガイド'
   for (const link of document.querySelectorAll('nav a')) {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page')
     else link.removeAttribute('aria-current')
@@ -267,7 +267,8 @@ function errorFor(key, message) {
 
 function inputError(raw) {
   if (!raw.trim()) return '金額を入力してください。'
-  return '1〜999,999,999円で入力してください。7,000や7Kも使えます。'
+  if (raw.normalize('NFKC').replace(/\D/g, '').length > 9) return '9桁以内の金額を入力してください。'
+  return '1円以上の金額を、7,000や7Kのように入力してください。'
 }
 
 const amountLabels = {
