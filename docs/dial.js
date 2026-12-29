@@ -65,7 +65,11 @@ export function bindDial(dial, onChange) {
     gap = Math.max(em * 0.46, dial.clientWidth / 48)
     update(value)
   }
-  new ResizeObserver(resize).observe(dial)
+  let frame
+  new ResizeObserver(() => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(resize)
+  }).observe(dial)
   function change(next) {
     value = clamp(next)
     onChange(value)

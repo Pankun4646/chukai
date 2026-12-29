@@ -1,27 +1,29 @@
-import { bands, specials, extras, money, readYen, quote, payment } from './fees.js?v=20261230b'
-import { games } from './games.js?v=20261230b'
-import { terms } from './terms.js?v=20261230b'
-import { bindDial } from './dial.js?v=20261230b'
+import { bands, specials, extras, money, readYen, quote, payment } from './fees.js?v=20261230d'
+import { games } from './games.js?v=20261230d'
+import { terms } from './terms.js?v=20261230d'
+import { bindDial } from './dial.js?v=20261230d'
 
 const $ = id => document.getElementById(id)
 const select = selector => document.querySelector(selector)
 const all = selector => document.querySelectorAll(selector)
 const titles = {
-  home: '仲介ガイド', fees: '仲介費', terms: '取引の言葉', games: 'ゲーム別に確認',
-  steps: '依頼の流れ', search: 'ガイドを検索', about: 'このガイドについて'
+  home: 'ゲーム取引の仲介ガイド', fees: '仲介費の計算', terms: '取引の言葉', games: 'ゲーム別の注意点',
+  steps: '仲介の頼み方', search: 'ガイドを検索', about: 'このガイドについて'
 }
 const catalog = { terms, games }
 const topics = [
-  ['fees', '仲介費を計算', 'いくら 手数料 仲介料 ちゅうかいひ 値段 売値 料金表 割り勘 支払額 受取額 代金 折半'],
+  ['fees', '仲介費を計算', 'いくら 手数料 仲介料 いくらかかる ちゅうかいひ 値段 売値 料金表 割り勘 支払額 受取額 代金 折半'],
   ['fees/fee-total', '取引総額って、売値のこと？', '合計 取引の総額 そうがく 2倍 二倍'],
   ['fees/fee-change', '交換やメールアドレスの変更', 'メアド 長期対応'],
   ['fees/fee-cancel', '長引いたときやキャンセルの料金', '中止 遅延 迷惑行為'],
-  ['steps', '仲介を頼む手順', '依頼 お願い 作り方 チケット 始め方 取引の流れ'],
+  ['steps', '仲介を頼む手順', '依頼 お願い 作り方 チケット 始め方 取引の流れ たのみかた ちゅうかいのたのみかた'],
   ['steps/request', 'グループでの確認文', 'テンプレ 確認事項 コピー 3人'],
-  ['steps/record', '録画はいつからいつまで？', '画面収録 動画 記録'],
+  ['steps/record', '録画はいつからいつまで？', '画面収録 画面録画 動画 記録 がめんろくが ろくが'],
   ['steps/pause', '話と違うとき、返事がないとき', 'トラブル 連絡 返信 詐欺 進まない 返金 中止 取り返し 保留'],
   ['steps/support', '仲介のあとも保証される？', 'お見舞い金 サポート 復旧 取り返し 対象外'],
-  ['about', '仲介とは', 'ちゅうかい 仲介者 仕組み 安全 ぱん']
+  ['about', '仲介とは', 'ちゅうかい 仲介者 仕組み 安全'],
+  ['fees/table', '料金表', '仲介費 手数料 一覧'],
+  ['steps/invite', '依頼文を作る', '頼む 時間 例文 チケット 送る']
 ]
 const take = 8
 const small = matchMedia('(max-width: 899px)')
@@ -29,6 +31,7 @@ let current
 let toast
 let copyVersion = 0
 let previousButton
+let copiedButton
 let preview
 
 function el(tag, text, cls) {
@@ -61,6 +64,12 @@ function dismiss() {
   copyVersion++
   clearTimeout(toast)
   $('status').replaceChildren()
+  if (copiedButton) {
+    const original = copiedButton.querySelector('.copy-original')
+    copiedButton.replaceChildren(...original.childNodes)
+    copiedButton.classList.remove('copied')
+    copiedButton = null
+  }
   if ($('manual').open) $('manual').close()
 }
 
@@ -71,8 +80,17 @@ async function copy(text, source) {
   try {
     await navigator.clipboard.writeText(text)
     if (version !== copyVersion) return
-    $('status').append(icon('tick'), text.startsWith('https://') || text.startsWith('http://') ? 'リンクをコピーしました' : 'コピーしました')
-    toast = setTimeout(dismiss, 2100)
+    const label = source.getAttribute('aria-label') || source.textContent.trim()
+    const original = el('span', null, 'copy-original')
+    original.append(...source.childNodes)
+    const done = el('span', null, 'copy-done')
+    done.setAttribute('aria-hidden', 'true')
+    done.append(icon('tick'), el('span', 'コピー済み'))
+    source.append(original, done)
+    source.classList.add('copied')
+    copiedButton = source
+    $('status').textContent = label + 'しました'
+    toast = setTimeout(dismiss, 1800)
   } catch {
     if (version !== copyVersion) return
     previousButton = source
@@ -88,7 +106,11 @@ $('manual').onclose = () => {
   $('manual-text').value = ''
   previousButton?.focus({ preventScroll: true })
 }
-for (const button of all('[data-copy]')) button.onclick = () => copy($(button.dataset.copy).innerText, button)
+function messageText(node) {
+  return Array.from(node.childNodes, part => part.nodeName === 'BR' ? '\n' : part.textContent).join('').trim()
+}
+
+for (const button of all('[data-copy]')) button.onclick = () => copy(messageText($(button.dataset.copy)), button)
 $('share').onclick = () => {
   const url = new URL(location.href)
   url.search = ''
@@ -97,13 +119,64 @@ $('share').onclick = () => {
   copy(url.href, $('share'))
 }
 
+$('share-home').onclick = () => {
+  const url = new URL(location.href)
+  url.search = url.hash = ''
+  copy(url.href, $('share-home'))
+}
+
+function invite() {
+  const clean = value => value.normalize('NFC').replace(/@/g, '＠').trim()
+  const subject = clean($('subject').value)
+  const when = clean($('when').value).replace(/[。、]+$/, '').replace(/です$/, '')
+  $('invite-text').textContent = [
+    (subject ? subject + (/([^も]|^)の$/.test(subject) ? '' : 'の') : '') + '仲介をお願いできますか？',
+    when ? when + (/(から|以降|以後|[〜～~－—-]|まで|ごろ|頃|なら|いつでも|の間)/.test(when) ? '' : 'から') + '、2人とも空いています。' : ''
+  ].filter(Boolean).join('\n')
+}
+
+for (const field of [$('subject'), $('when')]) {
+  field.addEventListener('input', () => {
+    dismiss()
+    invite()
+  })
+}
+invite()
+
+const menuButton = $('open-menu')
+function setMenu(open, restore = false) {
+  if ($('menu').hidden === !open) return
+  $('menu').hidden = !open
+  menuButton.setAttribute('aria-expanded', String(open))
+  menuButton.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く')
+  menuButton.querySelector('use').setAttribute('href', open ? '#close' : '#bars')
+  if (open) $('menu').scrollTop = 0
+  if (restore) menuButton.focus({ preventScroll: true })
+}
+menuButton.onclick = () => setMenu($('menu').hidden)
+document.addEventListener('pointerdown', event => {
+  document.body.classList.remove('keyboard')
+  if (!$('menu').hidden && !$('mast').contains(event.target)) setMenu(false)
+})
+document.addEventListener('focusin', event => {
+  if (!$('menu').hidden && !$('mast').contains(event.target)) setMenu(false)
+})
+
 function fillHome() {
   for (const id of ['multiple', 'many', 'k', 'included']) {
     const term = terms.find(row => row.id === id)
-    $('quick-terms').append(link('#terms/' + id, term.name, term.short))
+    const row = link('#terms/' + id, term.name, term.short)
+    $('quick-terms').append(row)
   }
   for (const game of games.slice(0, 4)) $('quick-games').append(link('#games/' + game.id, game.name, game.short))
-  for (const [path, label] of topics.slice(5, 9)) $('quick-steps').append(link('#' + path, label))
+  const questions = {
+    invite: 'チケットには何を書けばいい？',
+    request: 'グループで何を決める？',
+    record: '録画はいつからいつまで？',
+    pause: '話が違うときや返事がないときは？',
+    support: '仲介が終わったあとも保証される？'
+  }
+  for (const [id, question] of Object.entries(questions)) $('quick-steps').append(link('#steps/' + id, question))
 }
 
 function fold(text) {
@@ -203,7 +276,7 @@ function listResults() {
   if (global) {
     const results = topics.filter(row => words.every(word => fold(row.slice(1).join(' ')).includes(word)))
     if (results.length) {
-      const subset = !words.length && !expanded ? [results[0], results[4], results[7]] : results
+      const subset = !words.length && !expanded ? results.filter(([path]) => ['fees', 'steps', 'steps/pause'].includes(path)) : results
       listFor('topics', subset, '料金と手順')
       total += results.length
       more = subset.length < results.length
@@ -246,6 +319,7 @@ function replaceRoute() {
 function filter() {
   const q = $('query').value
   if (current.q === q) return
+  dismiss()
   current = { ...current, q, item: undefined, id: '', expanded: false }
   replaceRoute()
   showList()
@@ -267,7 +341,7 @@ function showList() {
   else $('article').replaceChildren()
   if (!compact) listResults()
   $('title').textContent = compact ? item.name : titles[page]
-  document.title = (item ? item.name : titles[page]) + ' - ぱんの仲介ガイド'
+  document.title = (item ? item.name : titles[page]) + ' - ゲーム取引の仲介ガイド'
 }
 
 $('query').addEventListener('input', event => {
@@ -295,6 +369,7 @@ const modeLabels = {
   half: ['仲介費を含めない代金', '仲介費は折半（半分ずつ負担）']
 }
 const setDial = bindDial($('dial'), value => {
+  dismiss()
   $('total').value = value.toLocaleString('ja-JP')
   updateFees()
 })
@@ -324,11 +399,18 @@ function updateFees() {
   $('meter').classList.toggle('fixed', !normal)
   $('dial').hidden = !normal
   $('extra-panel').hidden = $('split').hidden = !normal
-  $('size').textContent = $('total').value || '0'
   $('charge').textContent = fee
-  const long = Math.max(fee.length, $('total').value.length)
-  $('meter').classList.toggle('compact', long > 6)
-  $('meter').classList.toggle('stack', long > 8)
+  const raw = $('total').value
+  const units = raw.replace(/[^\x00-\x7f]/g, '00').length
+  const wide = units > 13 || raw.length > 11
+  $('width-sample').textContent = wide ? '0' : raw || '0'
+  $('width-sample').parentElement.classList.toggle('long-input', wide)
+  $('total-field').lastElementChild.hidden = /円\s*$/.test(raw)
+  $('price').nextElementSibling.hidden = /円\s*$/.test($('price').value)
+  const long = Math.max(fee.length, units)
+  $('meter').classList.toggle('compact', long > 5)
+  $('meter').classList.toggle('narrow', long > 7)
+  $('meter').classList.toggle('stack', long > 9)
   fieldError('total', normal && !total ? moneyError($('total').value) : '')
   setDial(total)
   $('rounding').hidden = !result || exact
@@ -366,6 +448,9 @@ function updateFees() {
 }
 
 function initFees() {
+  $('total-field').onclick = event => {
+    if (event.target !== $('total')) $('total').focus()
+  }
   const labels = { one: '交換で片方のメールを変更', both: '交換で両方のメールを変更', extended: 'メール変更で長期対応' }
   for (const id of Object.keys(specials)) $('kind').add(new Option(labels[id], id))
   for (const [id, opt] of Object.entries(extras)) {
@@ -384,17 +469,25 @@ function initFees() {
   $('same').onclick = () => {
     const total = readYen($('total').value)
     if (!total) return
+    dismiss()
     $('price').value = total.toLocaleString('ja-JP')
     updateFees()
   }
   for (const input of all('#fees-panel input, #kind')) {
     input.addEventListener('input', event => {
       if (!event.isComposing) {
+        if (event.inputType === 'insertFromPaste' && input.type === 'text') {
+          const amount = readYen(input.value)
+          if (amount) input.value = amount.toLocaleString('ja-JP')
+        }
         dismiss()
         updateFees()
       }
     })
-    input.addEventListener('compositionend', updateFees)
+    input.addEventListener('compositionend', () => {
+      dismiss()
+      updateFees()
+    })
     if (input.type !== 'text') continue
     input.addEventListener('focus', () => input.select())
     input.addEventListener('keydown', event => {
@@ -442,23 +535,39 @@ function go(hash, replace = false) {
   render(false)
 }
 
+function placeTitle() {
+  const title = $('title')
+  const separate = small.matches && current.page !== 'home' &&
+    window.innerWidth < 18.5 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+  if (separate === (title.parentNode === $('content'))) return
+  title.classList.toggle('wrap', separate)
+  $('heading').classList.toggle('separate', separate)
+  if (separate) $('content').prepend(title)
+  else $('share').before(title)
+}
+
 function heading() {
   const { page, item, q, expanded } = current
   const compact = small.matches && item
-  $('title').textContent = !small.matches && page === 'home' ? '仲介費を計算' : compact ? item.name : titles[page]
+  $('title').textContent = compact ? item.name : titles[page]
+  $('heading').hidden = page === 'home'
+  select('.site-name').hidden = page === 'home'
   $('heading').classList.toggle('subpage', !!compact)
-  $('back').hidden = !(compact || page === 'search' || page === 'about')
+  placeTitle()
+  $('back').hidden = page === 'home'
   $('back').href = history.state?.parent || (item ? pathFor(page, 'list', q, expanded) : '#home')
   $('back').querySelector('span').textContent = '戻る'
-  select('.actions a').hidden = page === 'search'
-  $('share').hidden = page === 'search'
+  select('.nav-search').hidden = page === 'search' || page === 'home'
+  select('.nav-about').hidden = page !== 'home'
+  $('share').hidden = page === 'search' || page === 'home'
+  $('share-home').hidden = page !== 'home'
   $('credit').hidden = page === 'about'
-  for (const a of all('nav a, .about-link, .find-all')) {
+  for (const a of all('nav a, .site-name, .nav-search')) {
     if (a.hash === '#' + page) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   }
   document.body.dataset.page = page
-  document.title = page === 'home' ? 'ぱんの仲介ガイド' : titles[page] + ' - ぱんの仲介ガイド'
+  document.title = page === 'home' ? 'ゲーム取引の仲介ガイド' : titles[page] + ' - ゲーム取引の仲介ガイド'
 }
 
 let lastUrl = ''
@@ -467,7 +576,8 @@ function render(restore) {
   const previous = current
   current = route()
   const { page, lookup, id, item } = current
-  $('heading').hidden = $('sidebar').hidden = false
+  setMenu(false)
+  $('mast').hidden = false
   $('library').hidden = !lookup
   $('front').hidden = page !== 'home'
   for (const id of ['fees', 'steps', 'about']) $(id + '-panel').hidden = page !== id
@@ -480,11 +590,12 @@ function render(restore) {
   }
   const detail = id && !lookup ? $(id) : null
   if (detail?.tagName === 'DETAILS') detail.open = true
+  if (detail?.id === 'invite') invite()
   lastUrl = location.href
   const keepList = !small.matches && page === previous?.page && item && !restore
   if (restore && history.state?.y != null) {
     window.scrollTo(0, history.state.y)
-  } else if (detail) {
+  } else if (detail && id !== 'invite') {
     detail.scrollIntoView({ block: 'start' })
   } else if (!keepList) {
     window.scrollTo(0, 0)
@@ -498,11 +609,7 @@ function render(restore) {
     }
   }
   if (!restore && page === 'search') $('query').focus({ preventScroll: true })
-  else if (previous && !keepList) $('title').focus({ preventScroll: true })
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !restore && previous) {
-    const target = keepList ? $('article') : select('#content > section:not([hidden])')
-    target?.animate([{ opacity: 0.72, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 165, easing: 'ease-out' })
-  }
+  else if (previous && !keepList) (detail?.querySelector('summary') || detail || $(page === 'home' ? 'intro-title' : 'title')).focus({ preventScroll: true })
 }
 
 document.addEventListener('click', event => {
@@ -510,6 +617,7 @@ document.addEventListener('click', event => {
   const a = event.target.closest('a[href^="#"]')
   if (!a) return
   event.preventDefault()
+  if (!$('menu').hidden) setMenu(false, a.hash === location.hash)
   if (a.id === 'back') return goBack()
   if (a.hash === '#content') {
     $('content').focus()
@@ -523,21 +631,26 @@ window.addEventListener('hashchange', () => {
   if (lastUrl !== location.href) render(true)
 })
 window.addEventListener('pageshow', () => {
+  invite()
   if (['home', 'fees'].includes(current.page)) updateFees()
 })
 small.addEventListener('change', () => {
+  setMenu(false)
   heading()
   if (current.lookup) showList()
 })
 document.addEventListener('keydown', event => {
+  document.body.classList.add('keyboard')
   if (event.isComposing || event.defaultPrevented || $('manual').open || event.target.matches('input, textarea, select')) return
   if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
     event.preventDefault()
     if (current.page !== 'search') go('#search')
     else $('query').focus()
   }
+  if (event.key === 'Escape' && !$('menu').hidden) return setMenu(false, true)
   if (event.key === 'Escape' && !$('back').hidden) goBack()
 })
 initFees()
 fillHome()
 render(true)
+window.addEventListener('resize', placeTitle)

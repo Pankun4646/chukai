@@ -10,7 +10,12 @@ test('画面と全てのデータを同じ版で読み込む', () => {
   const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8')
   const source = read('index.html') + '\n' + read('guide.js')
   const files = [...source.matchAll(/([a-z]+\.(?:css|js))\?v=([a-z0-9]+)/g)]
-  assert.deepEqual(files.map(match => match[1]).sort(), ['dial.js', 'fees.js', 'games.js', 'guide.js', 'style.css', 'terms.js'])
+  assert.deepEqual(files.map(match => match[1]).sort(), [
+    'dial.js', 'dial.js', 'fees.js', 'fees.js', 'games.js', 'games.js', 'guide.js', 'style.css', 'terms.js', 'terms.js'
+  ])
+  const preloads = [...read('index.html').matchAll(/rel="modulepreload" href="([a-z]+\.js\?v=[a-z0-9]+)"/g)]
+  const imports = [...read('guide.js').matchAll(/from '\.\/([a-z]+\.js\?v=[a-z0-9]+)'/g)]
+  assert.deepEqual(preloads.map(match => match[1]).sort(), imports.map(match => match[1]).sort())
   assert.equal(new Set(files.map(match => match[2])).size, 1)
 })
 
@@ -138,4 +143,33 @@ test('入力した金額やメッセージを送信・永続保存しない', ()
   assert.doesNotMatch(read('guide.js')+read('dial.js'), /\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|WebSocket)\b/)
   assert.match(read('index.html'), /form-action 'none'/)
   assert.doesNotMatch(read('index.html'), /<form\b|<iframe\b|<img[^>]+https?:|🍞/)
+})
+
+test('明暗別の画像と書体を同じ版で配布し、初期表示に外部素材を使わない', () => {
+  const read = name => readFileSync(new URL('../docs/' + name, import.meta.url))
+  const doc = read('index.html').toString()
+  const css = read('style.css').toString()
+  const version = doc.match(/style\.css\?v=([a-z0-9]+)/)[1]
+  assert.match(doc, /<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="trade-dark\.webp\?v=\w+">\s*<img src="trade\.webp\?v=\w+"/)
+  assert.doesNotMatch(doc + css, /(?:src|srcset)="https?:|url\(["']?https?:|@import\s/)
+  const assets = [...(doc + css).matchAll(/([a-z-]+\.(?:svg|webp|woff2))\?v=([a-z0-9]+)/g)]
+  assert.deepEqual([...new Set(assets.map(m => m[1]))].sort(), ['body.woff2', 'mark.svg', 'title.woff2', 'trade-dark.webp', 'trade.webp'])
+  for (const [, name, revision] of assets) {
+    assert.equal(revision, version)
+    const bytes = read(name)
+    if (name.endsWith('webp')) assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+    if (name.endsWith('woff2')) assert.equal(bytes.toString('ascii', 0, 4), 'wOF2')
+  }
+  assert.match(read('OFL.txt').toString(), /SIL OPEN FONT LICENSE/i)
+})
+
+test('ホームから案内する手順や料金表には実際の移動先がある', () => {
+  const doc = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8')
+  const js = readFileSync(new URL('../docs/guide.js', import.meta.url), 'utf8')
+  const ids = [...doc.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])
+  assert.equal(ids.length, new Set(ids).size)
+  const targets = [...js.matchAll(/\['(?:steps|fees)\/([a-z-]+)',/g)].map(m => m[1])
+  assert.ok(targets.includes('invite') && targets.includes('fee-total') && targets.includes('table'))
+  for (const target of targets) assert.ok(ids.includes(target), target)
+  for (const [, id] of doc.matchAll(/\s(?:data-copy|aria-controls|aria-labelledby|for)="([a-z-]+)"/g)) assert.ok(ids.includes(id), id)
 })
