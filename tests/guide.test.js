@@ -1,0 +1,87 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readYen, quote, payment, money } from '../docs/fees.js'
+import { terms } from '../docs/terms.js'
+import { games } from '../docs/games.js'
+
+for (const [text, amount] of [
+  ['1', 1], ['2,000', 2000], ['０．５Ｋ', 500], ['１０，０００円', 10000], [' 7K ', 7000],
+  [' 30k ', 30000], ['0.001K', 1], ['2.50K', 2500], ['￥ 800', 800], ['999,999,999', 999999999]
+]) {
+  test('金額の解釈 ' + text, () => assert.equal(readYen(text), amount))
+}
+
+for (const text of ['', '　', '0', '0K', '+500', '-300', '1,5', '12,34,567', '7.25', '2.5555K', '7KK', '７Ｋ込み', '1e3', '12 345', '1,000,000,000']) {
+  test('無効な金額 ' + JSON.stringify(text), () => assert.equal(readYen(text), null))
+}
+
+for (const [amount, fee] of [
+  [1, 200], [1000, 200], [2000, 200], [2001, 300], [7000, 300], [9999, 300],
+  [10000, 350], [14000, 350], [19999, 350], [20000, 500], [20001, 500.025], [30000, 750]
+]) {
+  test('通常料金 ' + amount, () => assert.equal(quote(amount).fee, fee))
+}
+
+test('無効な総額で料金を出さない', () => {
+  for (const input of [null, NaN, 0, -1, 1.1, Infinity, 1e12]) assert.equal(quote(input), null)
+  assert.equal(quote(50, 'invalid'), null)
+})
+test('長期対応や交換は通常の売買と区別する', () => {
+  for (const [kind, price] of [['one', 500], ['both', 700], ['extended', 500]]) {
+    assert.equal(quote(null, kind).fee, price)
+    assert.equal(quote(30000, kind, ['verify', 'complex']).fee, price)
+  }
+})
+test('同じ追加項目を重複して計上しない', () => {
+  assert.equal(quote(7000, 'standard', ['verify', 'verify']).fee, 500)
+  assert.equal(quote(30000, 'standard', ['complex']).fee, 950)
+  assert.equal(quote(30000, 'standard', ['verify', 'complex']).fee, 1150)
+})
+test('総額と代金が異なる場合も負担が一致する', () => {
+  assert.deepEqual(payment(7000, quote(14000).fee, 'included'), { buyer: 7000, seller: 6650 })
+  assert.deepEqual(payment(7000, quote(7000).fee, 'included'), { buyer: 7000, seller: 6700 })
+  assert.deepEqual(payment(7000, 300, 'extra'), { buyer: 7300, seller: 7000 })
+  assert.deepEqual(payment(7000, 300, 'half'), { buyer: 7150, seller: 6850 })
+})
+test('端数とマイナスを勝手に処理しない', () => {
+  assert.equal(money(quote(20001).fee), '500.025円')
+  assert.equal(payment(20001, 500.025, 'extra'), null)
+  assert.equal(payment(100, 300, 'included'), null)
+  assert.equal(payment(20040, 501, 'half'), null)
+  assert.equal(payment(7000, 300, 'other'), null)
+})
+test('全ての1円単位の境界を通し、買い手と売り手の差額を照合する', () => {
+  for (let total = 1; total <= 100000; total++) {
+    const expected = total <= 2000 ? 200 : total < 10000 ? 300 : total < 20000 ? 350 : total * 25 / 1000
+    const result = quote(total)
+    assert.equal(result.fee, expected)
+    for (const share of ['extra', 'included', 'half']) {
+      const split = payment(total, result.fee, share)
+      if (!Number.isInteger(expected) || (share === 'half' && (expected % 2 || total < expected / 2)) || (share === 'included' && total < expected)) {
+        assert.equal(split, null)
+      } else {
+        assert.equal(split.buyer - split.seller, expected)
+        assert.ok(split.seller >= 0)
+      }
+    }
+  }
+})
+test('ゲームと表現の共有先は一意で、記入例と確認文を用意している', () => {
+  const entries = [...terms, ...games]
+  assert.equal(games.length, 27)
+  assert.equal(terms.length, 11)
+  assert.equal(new Set(entries.map(item => item.id)).size, entries.length)
+  for (const item of entries) {
+    assert.match(item.id, /^[a-z0-9-]+$/)
+    assert.ok(item.name && item.title && item.ask)
+    assert.ok(item.example || (item.first && item.second))
+  }
+})
+test('資料は公開されたHTTPSページに限定する', () => {
+  for (const game of games) {
+    const url = new URL(game.link)
+    assert.equal(url.protocol, 'https:')
+    assert.ok(!url.username && !url.password && game.source)
+    assert.doesNotMatch(url.hostname, /discord|paypay|localhost|^127\./)
+  }
+})
