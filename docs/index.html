@@ -4,158 +4,258 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
-  <meta name="theme-color" content="#101012" media="(prefers-color-scheme:dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+  <meta name="theme-color" content="#101113" media="(prefers-color-scheme:dark)">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>ぱんの仲介ガイド</title>
-  <meta name="description" content="「複数体」「環境キャラ」「仲介費込み」の確認例と、仲介費の計算、ゲームごとの注意点をまとめました。">
+  <meta name="description" content="仲介費はいくら？ 「複数体」って何体？ 金額の計算や、ゲームごとに相手に聞いておきたいことをまとめました。">
   <meta property="og:title" content="ぱんの仲介ガイド">
-  <meta property="og:description" content="取引条件の確認文をコピーしたり、仲介費やゲームごとの注意点を調べたりできます。">
+  <meta property="og:description" content="仲介費を計算したり、ゲームごとに相手への質問をコピーしたりできます。">
   <meta property="og:locale" content="ja_JP">
   <meta property="og:type" content="website">
-  <link rel="icon" href="mark.svg?v=20261230a" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261230a">
-  <script type="module" src="guide.js?v=20261230a"></script>
+  <link rel="icon" href="mark.svg?v=20261230b" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261230b">
+  <script type="module" src="guide.js?v=20261230b"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 4.5A3 3 0 0 0 13 3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 1.5 2.6"/></symbol>
-    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-4.5-2.5 2.3-2.3a5 5 0 0 1 7 7l-2.3 2.3m-4 4-2.3 2.3a5 5 0 0 1-7-7l2.3-2.3"/></symbol>
-    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="M15.25 15.25 21 21"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path class="fill" fill="var(--fill, none)" d="M3.2 10.2 10.7 3a1.9 1.9 0 0 1 2.6 0l7.5 7.2v9.1a1.7 1.7 0 0 1-1.7 1.7h-4.2v-6.7H9.1V21H4.9a1.7 1.7 0 0 1-1.7-1.7z"/><path d="M1.4 11.9 5 8.4m14 0 3.6 3.5"/></symbol>
+    <symbol id="yen" viewBox="0 0 24 24"><circle class="fill" fill="var(--fill, none)" cx="12" cy="12" r="9.7"/><path class="cut" stroke="var(--cut, currentColor)" d="M8.2 7.1 12 12.2l3.8-5.1M12 12.2v5.3m-3.4-5.3h6.8m-6.8 2.7h6.8"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path class="fill" fill="var(--fill, none)" d="M12 6.1c-2.6-2-6.2-2.4-10-1.6v15.2c3.5-.9 6.8-.8 10 1 3.2-1.8 6.5-1.9 10-1V4.5c-3.8-.8-7.4-.4-10 1.6Z"/><path class="cut" stroke="var(--cut, currentColor)" d="M12 6.1v14.6"/></symbol>
+    <symbol id="game" viewBox="0 0 24 24"><path class="fill" fill="var(--fill, none)" d="M7.1 5.6h9.8c3.4 0 4.5 2.8 5.2 8.7.6 5.4-1.4 6.3-4.4 3.7l-2.3-2.2H8.6L6.3 18c-3 2.6-5 1.7-4.4-3.7.7-5.9 1.8-8.7 5.2-8.7Z"/><path class="cut" stroke="var(--cut, currentColor)" d="M5.3 10.8h4.4m-2.2-2.2V13m8.1-1h.2m2.2-2.4h.2"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><rect class="fill" fill="var(--fill, none)" x="4" y="2.4" width="16" height="19.2" rx="3.4"/><path class="cut" stroke="var(--cut, currentColor)" d="m7.6 8 1.6 1.7 3.1-3.5M8 13.3h8M8 17h5.5"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="7.2"/><path d="m15.7 15.7 5.5 5.5"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="m9 15 6-6m-5.5-1.3 3.7-3.8a4.9 4.9 0 1 1 7 7l-3.7 3.7m-2 1.7-3.7 3.8a4.9 4.9 0 0 1-7-7l3.7-3.7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a3 3 0 0 0-3-2H6a3 3 0 0 0-3 3v6a3 3 0 0 0 2 3"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5.6 6.4 6.4L9 18.4"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-6.5-6.5L20 12l-6.5 6.5"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5.8 18.2 18 6M7 6h11v11"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M3.1 20.8 4 16.4 16.7 3.7a2.5 2.5 0 0 1 3.6 3.6L7.6 20ZM14.7 5.7l3.6 3.6"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="M4 13.2 9.6 19 20 5.7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M11 11h1v5m-1 0h2m-1-9v.2"/></symbol>
   </svg>
-  <a class="skip" href="#main">本文へ</a>
-  <header>
-    <div class="wrap bar">
-      <a href="#terms" class="wordmark"><img src="mark.svg?v=20261230a" alt="" width="36" height="36">ぱんの仲介ガイド</a>
-      <nav aria-label="ガイド">
-        <a href="#terms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-8M9 15l1-4 8-8a2.12 2.12 0 0 1 3 3l-8 8z"/></svg>条件の書き方</a>
-        <a href="#fees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M8 7l4 5 4-5m-4 5v5m-3-5h6m-6 3h6"/></svg>仲介費</a>
-        <a href="#games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8q4 0 5 5l1 6c.5 3-2.4 4-4.2 2L15 16H9l-2.8 3c-1.8 2-4.7 1-4.2-2l1-6q1-5 5-5zM6 11h4M8 9v4m8-1h.2m1.8-2h.2"/></svg>ゲーム別</a>
-        <a href="#steps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M2 6l1.5 1.5L6 4.5M2 12l1.5 1.5L6 10.5M2 18l1.5 1.5L6 16.5"/></svg>依頼の流れ</a>
-      </nav>
-      <button class="share quiet" type="button" id="share" title="リンクをコピー" aria-label="リンクをコピー" hidden><svg aria-hidden="true"><use href="#link"/></svg><span>リンクをコピー</span></button>
-    </div>
-  </header>
-  <main id="main" class="wrap" tabindex="-1">
+  <a class="skip" href="#content">本文へ</a>
+  <aside id="sidebar" hidden>
+    <a class="site-name" href="#home">仲介ガイド</a>
+    <a class="find-all" href="#search"><svg aria-hidden="true"><use href="#find"/></svg>ガイドを検索</a>
+    <nav aria-label="メインメニュー">
+      <a href="#home"><svg aria-hidden="true"><use href="#home"/></svg><span>ホーム</span></a>
+      <a href="#fees"><svg aria-hidden="true"><use href="#yen"/></svg><span>仲介費</span></a>
+      <a href="#terms"><svg aria-hidden="true"><use href="#book"/></svg><span><span class="wide-word">取引の</span>言葉</span></a>
+      <a href="#games"><svg aria-hidden="true"><use href="#game"/></svg><span>ゲーム<span class="wide-word">別</span></span></a>
+      <a href="#steps"><svg aria-hidden="true"><use href="#list"/></svg><span>依頼<span class="wide-word">の流れ</span></span></a>
+    </nav>
+    <a href="#about" class="about-link"><svg aria-hidden="true"><use href="#info"/></svg>このガイドについて</a>
+  </aside>
+  <main id="content" tabindex="-1">
     <noscript>
-      <h1>取引条件の確認</h1>
-      <p>「複数」は2体以上です。「結構いる」に決まった数はありません。対象の名前と数、代金と費用の負担者を先に確認してください。</p>
-      <p>例文の一覧や仲介費の計算を使うには、ブラウザでJavaScriptを有効にしてください。</p>
+      <h1>仲介ガイド</h1>
+      <p>「複数体」は2体以上です。「結構いる」に決まった数はありません。欲しいキャラの名前と数、代金、仲介費を誰が払うかを先に決めておきましょう。</p>
+      <p>金額の計算やゲームの検索には、ブラウザのJavaScriptをオンにしてください。</p>
     </noscript>
-    <section id="lookup" hidden>
-      <div class="topline">
-        <h1 id="heading"></h1>
-        <div id="search-area" hidden>
-          <label for="query" class="visually-hidden">ゲーム名か略称で検索</label>
-          <div class="searchbox"><svg aria-hidden="true"><use href="#search"/></svg><input type="search" placeholder="ゲーム名か略称で検索" autocomplete="off" id="query" maxlength="45"></div>
+    <header id="heading" hidden>
+      <div class="toolbar">
+        <a id="back" href="#home" hidden><svg aria-hidden="true"><use href="#next"/></svg><span>戻る</span></a>
+        <h1 id="title" tabindex="-1"></h1>
+        <div class="actions">
+          <a href="#search" aria-label="ガイドを検索" title="ガイドを検索"><svg aria-hidden="true"><use href="#find"/></svg></a>
+          <button id="share" aria-label="リンクをコピー" title="リンクをコピー"><svg aria-hidden="true"><use href="#chain"/></svg><span>リンクをコピー</span></button>
         </div>
       </div>
-      <div class="questions" id="questions"></div>
-      <p id="matches" class="visually-hidden" role="status"></p>
-      <div id="empty" hidden>
-        <p>該当するゲームがありません。名前の一部や別の呼び方でお試しください。</p>
-        <button class="secondary" id="clear" type="button">検索をクリア</button>
+    </header>
+    <section id="front" class="spread" hidden>
+      <div>
+        <div class="estimate">
+          <div id="quick"></div>
+          <div class="open-fees">
+            <a href="#fees/fee-total">取引総額とは？</a>
+            <a href="#fees">支払額と受取額を計算<svg aria-hidden="true"><use href="#next"/></svg></a>
+          </div>
+        </div>
+        <div class="home-group">
+          <h2><a href="#terms">取引の言葉<svg aria-hidden="true"><use href="#next"/></svg></a></h2>
+          <div id="quick-terms"></div>
+        </div>
       </div>
-      <p class="note" id="games-note" hidden>各ゲームの利用規約をご確認ください。アカウントの売買や譲渡を禁止している作品があります。</p>
+      <div>
+        <div class="home-group">
+          <h2><a href="#games">ゲーム別に確認<svg aria-hidden="true"><use href="#next"/></svg></a></h2>
+          <div id="quick-games"></div>
+        </div>
+        <div class="home-group">
+          <h2><a href="#steps">仲介を頼むとき<svg aria-hidden="true"><use href="#next"/></svg></a></h2>
+          <div id="quick-steps"></div>
+        </div>
+      </div>
     </section>
-    <section id="fees-panel" hidden>
-      <h1>仲介費を計算</h1>
-      <div class="spread">
-        <div class="calculator">
-          <label for="kind">仲介の種類</label>
-          <select id="kind"><option value="standard">通常の売買</option></select>
-          <div id="normal">
-            <label for="total">仲介者と確認した取引総額</label>
-            <div class="yen"><input id="total" value="7,000" type="text" maxlength="24" inputmode="numeric" autocomplete="off" placeholder="例　7,000" aria-describedby="total-error"><span>円</span></div>
-            <p class="error" id="total-error" hidden></p>
-            <div class="choices" id="options"></div>
-          </div>
-          <div class="result" aria-live="polite" aria-atomic="true">
-            <div class="amount"><span>仲介費</span><strong id="charge"></strong></div>
-            <p id="breakdown"></p>
-            <p id="rounding" hidden>1円未満の端数があります。支払い前に丸め方を仲介者に確認してください。</p>
-          </div>
-          <button id="copy-fee" class="primary wide" type="button"><svg aria-hidden="true"><use href="#copy"/></svg>計算結果をコピー</button>
-          <details id="split">
-            <summary>支払額と受取額も計算する</summary>
-            <label for="share-mode">仲介費の扱い</label>
-            <select id="share-mode">
-              <option value="included">込み（売り手が負担）</option>
-              <option value="extra">別（買い手が負担）</option>
-              <option value="half">折半（双方が半分ずつ負担）</option>
-            </select>
-            <label for="price" id="price-label">仲介費込みの支払額</label>
-            <div class="yen"><input id="price" type="text" maxlength="24" inputmode="numeric" autocomplete="off" placeholder="例　7,000" aria-describedby="price-error"><span>円</span></div>
-            <p class="error" id="price-error" hidden></p>
-            <div id="parts" aria-live="polite" aria-atomic="true" hidden>
-              <dl><dt>買い手が支払う額</dt><dd id="buyer"></dd><dt>売り手が受け取る額</dt><dd id="seller"></dd></dl>
-              <button type="button" class="secondary wide" id="copy-parts"><svg aria-hidden="true"><use href="#copy"/></svg>内訳をコピー</button>
+    <section id="fees-panel" class="spread" hidden>
+      <div>
+        <label for="kind">仲介の種類</label>
+        <div class="select"><select id="kind"><option value="standard">通常の売買</option></select><svg aria-hidden="true"><use href="#next"/></svg></div>
+        <div id="calculator">
+          <div id="meter">
+            <div class="amounts">
+              <div class="total-side">
+                <label for="total">取引総額<svg aria-hidden="true"><use href="#pen"/></svg></label>
+                <div class="amount">
+                  <span class="sizer" aria-hidden="true" id="size"></span>
+                  <input id="total" size="1" aria-describedby="total-error" autocomplete="off" spellcheck="false" inputmode="numeric" maxlength="24" enterkeyhint="done" value="7,000">
+                  <span class="unit">円</span>
+                </div>
+              </div>
+              <svg class="direction" aria-hidden="true"><use href="#go"/></svg>
+              <div class="fee-side">
+                <span id="fee-label">基本の仲介費</span>
+                <div class="amount" aria-live="polite" aria-atomic="true"><span id="charge"></span><span class="unit">円</span></div>
+              </div>
             </div>
-          </details>
+            <p id="total-error" class="error" hidden></p>
+            <div id="dial" role="slider" tabindex="0" aria-label="取引総額の目盛り" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="999999999" aria-valuenow="7000">
+              <div id="tape" aria-hidden="true"></div><i aria-hidden="true"></i>
+            </div>
+            <p id="rounding" class="error" hidden>1円未満の端数があります。支払う前に仲介者に金額を聞いてください。</p>
+          </div>
         </div>
-        <div class="reference">
-          <h2>通常の仲介費</h2>
-          <table>
-            <thead><tr><th scope="col">取引総額</th><th scope="col">仲介費</th></tr></thead>
-            <tbody id="rates"></tbody>
-          </table>
-          <details>
-            <summary>取引総額と売値の違い</summary>
-            <p>取引総額は料金表に当てはめる金額です。代金と品物の価値をどう数えるかで変わるので、仲介者に確認した額を使います。</p>
-            <p>例えば売値が7,000円でも、取引総額が7,000円なら300円、14,000円なら350円です。どちらも通常の売買で追加料金がない場合です。</p>
-          </details>
-          <details>
-            <summary>交換、長期対応、追加料金</summary>
-            <p>アカウント同士の交換でメールアドレスを変更する場合は片方で500円、双方で700円です。変更に時間がかかる長期対応は一律500円です。</p>
-            <p>仲介者が代金を預かってアカウントも確認する場合は200円、複雑な仲介には200円が加算されます。複数の条件に当てはまるときは適用範囲を先にご確認ください。</p>
-          </details>
-          <details>
-            <summary>遅延、キャンセルの料金</summary>
-            <p>3日目から、仲介費と同額の遅延料金が加わります。強制終了の場合も対象です。キャンセルや迷惑行為の料金は500円です。</p>
-            <p>これらの料金は計算結果に含みません。負担者や適用の判断は仲介者にご確認ください。</p>
-          </details>
-          <p class="note">料金は2026年12月29日時点のものです。依頼先の最新のフリマルールが優先されます。</p>
+        <details id="extra-panel">
+          <summary>追加料金<span id="extra-price"></span></summary>
+          <div id="options"></div>
+          <p>両方を選ぶと400円を足します。両方かかるかは先に仲介者に聞いてください。</p>
+        </details>
+        <div class="fee-line">
+          <span id="breakdown"></span>
+          <button id="copy-fee" class="text-action"><svg aria-hidden="true"><use href="#copy"/></svg>仲介費をコピー</button>
         </div>
+        <section id="split">
+          <h2>支払額と受取額</h2>
+          <fieldset>
+            <legend>仲介費を誰が払う？</legend>
+            <div id="share-mode">
+              <label><input type="radio" name="share" value="included" checked><span>込み<small>売り手</small></span></label>
+              <label><input type="radio" name="share" value="extra"><span>別<small>買い手</small></span></label>
+              <label><input type="radio" name="share" value="half"><span>折半<small>半分ずつ</small></span></label>
+            </div>
+          </fieldset>
+          <div class="price-label">
+            <label for="price" id="price-label">仲介費込みの支払額</label>
+            <button id="same" class="text-action">取引総額を使う</button>
+          </div>
+          <div class="price-input"><input id="price" inputmode="numeric" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="例　7,000" aria-describedby="price-error"><span>円</span></div>
+          <p class="error" id="price-error" hidden></p>
+          <div id="parts" aria-live="polite" aria-atomic="true" hidden>
+            <dl><div><dt>買い手が払う額</dt><dd id="buyer"></dd></div><div><dt>売り手が受け取る額</dt><dd id="seller"></dd></div></dl>
+            <button id="copy-parts" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg>内訳をコピー</button>
+          </div>
+        </section>
+      </div>
+      <div class="reference">
+        <h2>料金表</h2>
+        <table>
+          <thead><tr><th scope="col">取引総額</th><th scope="col">通常の仲介費</th></tr></thead>
+          <tbody id="rates"></tbody>
+        </table>
+        <details id="fee-total">
+          <summary>取引総額って、売値のこと？</summary>
+          <p>取引総額は、仲介費を決めるための金額です。代金に品物の価値も足すのか、先に仲介者に聞きましょう。</p>
+          <p>売値が7,000円の場合、取引総額が7,000円なら仲介費は300円。品物も数えて14,000円なら350円です。どちらも追加料金がない場合です。</p>
+        </details>
+        <details id="fee-change">
+          <summary>交換やメールアドレスの変更</summary>
+          <p>アカウント同士を交換してメールアドレスを変える場合、片方なら500円、両方なら700円です。</p>
+          <p>メールアドレスの変更で長期対応になる場合は一律500円です。条件が重なるときは、どの料金になるか先に聞いてください。</p>
+        </details>
+        <details id="fee-cancel">
+          <summary>長引いたときやキャンセルの料金</summary>
+          <p>3日目からは、仲介費と同じ額の遅延料金がかかります。強制終了になった場合も同じです。キャンセルや迷惑行為の料金は500円です。</p>
+          <p>この分は計算に含めていません。誰がいくら払うかは仲介者に確認してください。</p>
+        </details>
+        <p class="footnote">2026年12月29日時点の料金です。依頼先のフリマルールが変わった場合は、新しい料金が優先されます。</p>
       </div>
     </section>
-    <section id="steps-panel" hidden>
-      <h1>依頼の流れ</h1>
-      <div class="spread">
-        <div>
-          <ol class="timeline">
-            <li><h2>チケットで仲介を依頼</h2><p>サーバーのチケットで、取引内容と希望の時間を伝えます。仲介者の役職と本人のユーザーIDを確認してください。</p></li>
-            <li><h2>3人のグループを作成</h2><p>取引相手と仲介者を招待し、対象、代金、取引総額、仲介費の負担、完了の条件を3人で確認します。</p></li>
-            <li><h2>内容と記録を確認</h2><p>録画の開始と終了のタイミングを先に決めます。入金は受取側の履歴で確認し、保留中や内容が違う場合は手続きを止めてください。</p></li>
-            <li><h2>双方で完了を確認</h2><p>条件がそろったら、双方からグループで仲介者に伝えます。</p></li>
-          </ol>
+    <section id="library" hidden>
+      <div id="browse">
+        <div class="finder">
+          <label for="query" class="sr" id="query-label">検索</label>
+          <svg aria-hidden="true"><use href="#find"/></svg>
+          <input type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" id="query" maxlength="45">
+          <button id="clear" aria-label="検索をクリア" hidden><svg aria-hidden="true"><use href="#close"/></svg></button>
         </div>
-        <div class="reference">
-          <h2>グループでの確認文</h2>
-          <div id="request"></div>
-          <details>
-            <summary>録画に残す範囲</summary>
-            <p>双方で、受け渡し前の状態から受け取り後の確認までの経緯が分かるように記録します。連続録画が必要な場合は、待ち時間も含むかを開始前に確認してください。</p>
-            <p>通知のプレビューを切り、パスワードや認証コード、個人情報が映らないようにします。原本は自分で保管し、共有するときは必要な部分だけに絞ってください。</p>
-          </details>
-          <details>
-            <summary>内容が違う、連絡が途切れたとき</summary>
-            <p>完了の連絡、追加の送金や設定変更をいったん止めます。どこまで確認できたか、何が違うかをグループに残し、次に確認する時刻と担当者を決めます。中止や返金はチケットで運営に相談してください。</p>
-            <div id="pause"></div>
-          </details>
-          <details>
-            <summary>対応の範囲とお見舞い金</summary>
-            <p>仲介完了後の復旧、アカウント共有、機種の違いによる不具合などは対応の対象外です。録画があっても、後日のトラブルを防げるとは限りません。</p>
-            <p>仲介中に予期しない問題が起きた場合、サーバーのお見舞い金制度があります。上限は1万円です。適用の可否は運営にご確認ください。</p>
-          </details>
+        <p role="status" id="matches" class="sr"></p>
+        <div id="rows"></div>
+        <div id="empty" hidden>
+          <h2>見つかりませんでした</h2>
+          <p>短い言葉でもう一度検索してみてください。</p>
+          <button id="clear-empty" class="text-action">検索をクリア</button>
         </div>
       </div>
+      <article id="article" hidden></article>
     </section>
-    <div id="manual" hidden><label for="manual-text">コピーできない場合は、選択した文を手動でコピーしてください。</label><textarea id="manual-text" readonly rows="4"></textarea><button type="button" class="secondary" id="dismiss">閉じる</button></div>
+    <section id="steps-panel" class="spread" hidden>
+      <div>
+        <ol class="timeline">
+          <li>
+            <h2>チケットで仲介を頼む</h2>
+            <p>Discordのサーバーでチケットを開き、取引するものと、始められる時間を伝えます。仲介者の役職とユーザーIDを見て、本人か確かめてください。</p>
+          </li>
+          <li>
+            <h2>3人のグループを作る</h2>
+            <p>取引相手と仲介者をグループに招待します。何をいくらで渡すか、仲介費を誰が払うか、何ができたら完了にするかを決めます。</p>
+          </li>
+          <li>
+            <h2>受け渡しを記録する</h2>
+            <p>どこからどこまで録画するか、先に決めます。お金を受け取る人は、自分の取引履歴で入金を確かめてください。</p>
+            <p class="caution">入金が保留中のときや、話と違うときは、ここで止めてください。</p>
+          </li>
+          <li>
+            <h2>受け取ったら2人とも連絡する</h2>
+            <p>決めた条件がそろったら、買い手と売り手がそれぞれグループで仲介者に伝えます。</p>
+          </li>
+        </ol>
+      </div>
+      <div class="reference">
+        <h2 id="request">グループでの確認文</h2>
+        <div class="sample">
+          <p id="request-text">この内容で合っていますか？<br><br>ゲーム名　〇〇<br>機種　〇〇<br>欲しいものと条件　〇〇<br>売値　〇円<br>取引総額　〇円<br>仲介費　〇円（〇〇さんが負担）<br>買い手が払う額　〇円<br>売り手が受け取る額　〇円<br>完了の条件　〇〇<br><br>違うところがあれば、始める前に教えてください。</p>
+          <button class="text-action" data-copy="request-text"><svg aria-hidden="true"><use href="#copy"/></svg>確認文をコピー</button>
+        </div>
+        <details id="record">
+          <summary>録画はいつからいつまで？</summary>
+          <p>受け渡しの前から、受け取って中身を確認するところまで、2人とも記録します。続けて録画する場合は、待ち時間も録るのか先に聞いてください。</p>
+          <p>通知のプレビューを切って、パスワードや認証コード、個人情報が映らないようにします。元の動画は自分で保管し、見せるときは必要な部分だけにしてください。</p>
+        </details>
+        <details id="pause">
+          <summary>話と違うとき、返事がないとき</summary>
+          <p>完了の連絡はせず、追加の送金や設定の変更も止めます。どこまで進んだかをグループに書いて、次は誰が何時に確認するか決めてください。</p>
+          <p>中止や返金は、チケットで運営に相談してください。</p>
+          <div class="sample">
+            <p id="pause-text">〇〇までは確認できました。△△が聞いていた内容と違うので、いったん止めます。次は〇〇さんが〇時までに確認して、ここで連絡をお願いします。</p>
+            <button class="text-action" data-copy="pause-text"><svg aria-hidden="true"><use href="#copy"/></svg>連絡文をコピー</button>
+          </div>
+        </details>
+        <details id="support">
+          <summary>仲介のあとも保証される？</summary>
+          <p>仲介が終わったあとのアカウントの復旧や共有、機種の違いによる不具合などは対象外です。録画があっても、あとから起きるトラブルは防ぎきれません。</p>
+          <p>仲介中に思わぬ問題が起きた場合は、サーバーのお見舞い金制度があります。上限は1万円です。対象になるかは運営に聞いてください。</p>
+        </details>
+      </div>
+    </section>
+    <section id="about-panel" hidden>
+      <h2>仲介とは</h2>
+      <p>買い手と売り手の間に人が入り、約束どおりに受け渡しが進むよう手伝うことです。その人を仲介者、手伝いにかかる料金を仲介費と呼びます。</p>
+      <h2>利用する前に</h2>
+      <p>仲介者のぱんが個人でまとめたガイドです。取引の条件は依頼先の最新のフリマルールを確認してください。アカウントの売買や譲渡を禁止しているゲームがあります。</p>
+      <h2>金額や検索した言葉は残る？</h2>
+      <p>このガイドは入力した金額を保存しません。検索した言葉はブラウザの履歴に残ることがあります。リンクをコピーするときは、金額も検索した言葉も入りません。</p>
+    </section>
+    <footer id="credit" hidden><a href="#about">このガイドについて<svg aria-hidden="true"><use href="#next"/></svg></a></footer>
   </main>
-  <footer class="wrap">仲介者のぱんが個人でまとめたガイドです。</footer>
-  <div class="toast" id="status" role="status" aria-live="polite"></div>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <h2 id="manual-title">手動でコピー</h2>
+    <label for="manual-text">選んだ部分を長押しするか、右クリックして「コピー」を選んでください。</label>
+    <textarea id="manual-text" readonly rows="6"></textarea>
+    <button class="primary" id="dismiss">閉じる</button>
+  </dialog>
+  <div id="status" role="status" aria-live="polite"></div>
 </body>
 </html>

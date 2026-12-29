@@ -4,12 +4,13 @@ import { readFileSync } from 'node:fs'
 import { readYen, quote, payment, money } from '../docs/fees.js'
 import { terms } from '../docs/terms.js'
 import { games } from '../docs/games.js'
+import { tickStep, dialLabel, valueAt } from '../docs/dial.js'
 
 test('画面と全てのデータを同じ版で読み込む', () => {
   const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8')
   const source = read('index.html') + '\n' + read('guide.js')
   const files = [...source.matchAll(/([a-z]+\.(?:css|js))\?v=([a-z0-9]+)/g)]
-  assert.deepEqual(files.map(match => match[1]).sort(), ['fees.js', 'games.js', 'guide.js', 'style.css', 'terms.js'])
+  assert.deepEqual(files.map(match => match[1]).sort(), ['dial.js', 'fees.js', 'games.js', 'guide.js', 'style.css', 'terms.js'])
   assert.equal(new Set(files.map(match => match[2])).size, 1)
 })
 
@@ -93,4 +94,48 @@ test('資料は公開されたHTTPSページに限定する', () => {
     assert.ok(!url.username && !url.password && game.source)
     assert.doesNotMatch(url.hostname, /discord|paypay|localhost|^127\./)
   }
+})
+
+test('目盛りを押して料金区分の境目に移動できる', () => {
+  assert.equal(valueAt(7000, 10, 100), 8000)
+  assert.equal(valueAt(7000, -10, 100), 6000)
+  for (const [from, to, expected] of [[1900, 2000, 200], [2000, 2100, 300], [9900, 10000, 350], [19900, 20000, 500]]) {
+    const total = valueAt(from, 1, tickStep(from))
+    assert.equal(total, to)
+    assert.equal(quote(total).fee, expected)
+  }
+})
+test('目盛りは1円から9桁まで。範囲を超えても金額を反転させない', () => {
+  assert.equal(valueAt(1, -30, 100), 1)
+  assert.equal(valueAt(999999999, 30, tickStep(999999999)), 999999999)
+  for (const n of [1, 100, 7000, 20000, 99999, 100000, 999999, 1000000, 999999999]) {
+    const step = tickStep(n)
+    assert.ok(Number.isInteger(step))
+    assert.ok(valueAt(n, 1, step) >= n)
+    assert.ok(valueAt(n, -1, step) <= n)
+  }
+})
+test('目盛りは1,000円ごとに金額、大きな金額は万単位で示す', () => {
+  assert.equal(tickStep(7000), 100)
+  assert.equal(tickStep(120000), 1000)
+  assert.equal(dialLabel(6000), '6,000')
+  assert.equal(dialLabel(300000), '30万')
+  assert.equal(dialLabel(990000000), '99,000万')
+})
+test('全項目に一覧で読める短い答えがあり、コピー文にURLやメンションを含めない', () => {
+  for (const item of [...games, ...terms]) {
+    assert.ok(item.short && item.short !== item.name)
+    assert.ok(item.aliases)
+    assert.doesNotMatch(item.ask, /https?:|@|<\w|\{\{|undefined/)
+  }
+})
+test('タブ・展開先・共有先が変わっても公開済みの項目はなくならない', () => {
+  assert.deepEqual(terms.map(t => t.id).sort(), 'burden guarantee included k many max meta multiple now stones unlinked'.split(' '))
+  assert.deepEqual(games.map(g => g.id).sort(), 'apex bounty brawl cats coc cod dokkan efootball fgo fortnite genshin identity knives monst pad pjsk pocket prospi pubg puni roblox royale starrail tsum uma valorant zzz'.split(' '))
+})
+test('入力した金額やメッセージを送信・永続保存しない', () => {
+  const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8')
+  assert.doesNotMatch(read('guide.js')+read('dial.js'), /\b(?:fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|indexedDB|WebSocket)\b/)
+  assert.match(read('index.html'), /form-action 'none'/)
+  assert.doesNotMatch(read('index.html'), /<form\b|<iframe\b|<img[^>]+https?:|🍞/)
 })
