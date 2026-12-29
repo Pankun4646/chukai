@@ -200,6 +200,7 @@ td { font-weight: 650 }
   h3 { margin: 19px 0 5px }
   .quote { margin-top: 8px }
   .quote > p { padding: 14px 16px }
+  .answer .quote > p { text-wrap: balance }
   .quote button { width: 100%; margin-top: 12px }
   .more { border-top: 1px solid var(--line) }
   .reference { margin-top: 34px }
