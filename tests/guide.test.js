@@ -1,8 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { readYen, quote, payment, money } from '../docs/fees.js'
 import { terms } from '../docs/terms.js'
 import { games } from '../docs/games.js'
+
+test('画面と全てのデータを同じ版で読み込む', () => {
+  const read = name => readFileSync(new URL('../docs/' + name, import.meta.url), 'utf8')
+  const source = read('index.html') + '\n' + read('guide.js')
+  const files = [...source.matchAll(/([a-z]+\.(?:css|js))\?v=([a-z0-9]+)/g)]
+  assert.deepEqual(files.map(match => match[1]).sort(), ['fees.js', 'games.js', 'guide.js', 'style.css', 'terms.js'])
+  assert.equal(new Set(files.map(match => match[2])).size, 1)
+})
 
 for (const [text, amount] of [
   ['1', 1], ['2,000', 2000], ['０．５Ｋ', 500], ['１０，０００円', 10000], [' 7K ', 7000],

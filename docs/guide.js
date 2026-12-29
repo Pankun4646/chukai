@@ -1,6 +1,6 @@
-import { terms } from './terms.js'
-import { games } from './games.js'
-import { bands, specials, extras, money, payment, quote, readYen } from './fees.js'
+import { terms } from './terms.js?v=20261229b'
+import { games } from './games.js?v=20261229b'
+import { bands, specials, extras, money, payment, quote, readYen } from './fees.js?v=20261229b'
 
 const $ = id => document.getElementById(id)
 const mobile = matchMedia('(max-width: 760px)')
