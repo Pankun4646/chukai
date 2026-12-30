@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { readYen, quote, payment, money } from '../docs/fees.js'
+import { dictionary, entries } from '../docs/words.js'
 import { terms } from '../docs/terms.js'
 import { games } from '../docs/games.js'
 import { tickStep, dialLabel, valueAt } from '../docs/dial.js'
@@ -11,7 +12,7 @@ test('画面と全てのデータを同じ版で読み込む', () => {
   const source = read('index.html') + '\n' + read('guide.js')
   const files = [...source.matchAll(/([a-z]+\.(?:css|js))\?v=([a-z0-9]+)/g)]
   assert.deepEqual(files.map(match => match[1]).sort(), [
-    'dial.js', 'dial.js', 'fees.js', 'fees.js', 'games.js', 'games.js', 'guide.js', 'style.css', 'terms.js', 'terms.js'
+    'dial.js', 'dial.js', 'fees.js', 'fees.js', 'games.js', 'games.js', 'guide.js', 'style.css', 'terms.js', 'terms.js', 'words.js', 'words.js'
   ])
   const preloads = [...read('index.html').matchAll(/rel="modulepreload" href="([a-z]+\.js\?v=[a-z0-9]+)"/g)]
   const imports = [...read('guide.js').matchAll(/from '\.\/([a-z]+\.js\?v=[a-z0-9]+)'/g)]
@@ -145,19 +146,24 @@ test('入力した金額やメッセージを送信・永続保存しない', ()
   assert.doesNotMatch(read('index.html'), /<form\b|<iframe\b|<img[^>]+https?:|🍞/)
 })
 
-test('明暗別の画像と書体を同じ版で配布し、初期表示に外部素材を使わない', () => {
+test('ライト表示と端末の動きの設定を守り、初期表示にイラストと外部素材を使わない', () => {
   const read = name => readFileSync(new URL('../docs/' + name, import.meta.url))
   const doc = read('index.html').toString()
   const css = read('style.css').toString()
   const version = doc.match(/style\.css\?v=([a-z0-9]+)/)[1]
-  assert.match(doc, /<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="trade-dark\.webp\?v=\w+">\s*<img src="trade\.webp\?v=\w+"/)
+  assert.doesNotMatch(doc + css, /prefers-color-scheme|trade(?:-dark)?\.webp|<img\b|<picture>|light dark/)
+  assert.match(doc, /name="color-scheme" content="light"/)
+  assert.match(doc, /id="dial" role="slider"/)
+  assert.match(css, /prefers-reduced-motion: no-preference/)
+  assert.ok(doc.includes('share.png?v=' + version))
+  const image = read('share.png')
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630])
   assert.doesNotMatch(doc + css, /(?:src|srcset)="https?:|url\(["']?https?:|@import\s/)
   const assets = [...(doc + css).matchAll(/([a-z-]+\.(?:svg|webp|woff2))\?v=([a-z0-9]+)/g)]
-  assert.deepEqual([...new Set(assets.map(m => m[1]))].sort(), ['body.woff2', 'mark.svg', 'title.woff2', 'trade-dark.webp', 'trade.webp'])
+  assert.deepEqual([...new Set(assets.map(m => m[1]))].sort(), ['body.woff2', 'figures.woff2', 'mark.svg', 'title.woff2'])
   for (const [, name, revision] of assets) {
     assert.equal(revision, version)
     const bytes = read(name)
-    if (name.endsWith('webp')) assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
     if (name.endsWith('woff2')) assert.equal(bytes.toString('ascii', 0, 4), 'wOF2')
   }
   assert.match(read('OFL.txt').toString(), /SIL OPEN FONT LICENSE/i)
@@ -172,4 +178,45 @@ test('ホームから案内する手順や料金表には実際の移動先が�
   assert.ok(targets.includes('invite') && targets.includes('fee-total') && targets.includes('table'))
   for (const target of targets) assert.ok(ids.includes(target), target)
   for (const [, id] of doc.matchAll(/\s(?:data-copy|aria-controls|aria-labelledby|for)="([a-z-]+)"/g)) assert.ok(ids.includes(id), id)
+})
+
+test('文面は文字だけを差し替え、項目の識別子と案内先を守る', () => {
+  const item = { id: 'x', name: '元の文', url: 'https://example.org/' }
+  const edit = dictionary({ 'games.x.name': '新しい文', 'games.x.id': 'y', 'games.x.url': 'https://example.net/' })
+  assert.deepEqual(entries(edit, 'games', [item]), [{ ...item, name: '新しい文' }])
+  assert.equal(item.name, '元の文')
+  const js = readFileSync(new URL('../docs/words.js', import.meta.url), 'utf8')
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|\beval\b/)
+  assert.match(js, /fetch\('\.\/words\.json\?v=[a-z0-9]+'/)
+})
+
+test('金額の差し込みを消せず、差し込みの順番は変更できる', () => {
+  const original = '{amount}円を{role}が負担'
+  const params = { amount: 250, role: '買う人' }
+  for (const value of [null, {}, 24, '', '合計{amount}円', '{role}{amount}{amount}', '<b>{amount}</b>{role}', '@everyone{amount}{role}', 'https://example.com/{amount}/{role}']) {
+    assert.equal(dictionary({ key: value })('key', original, params), '250円を買う人が負担')
+  }
+  assert.equal(dictionary({ key: '{role}が{amount}円を負担' })('key', original, params), '買う人が250円を負担')
+})
+
+test('公開ページの編集項目は編集画面から選べる。計算とリンク先は変更できない', () => {
+  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
+  const controls = JSON.parse(read('tools/fields.json'))
+  const labels = [...read('docs/index.html').matchAll(/data-word(?:-[\w-]+)?="([^"]+)"/g)]
+  const dynamic = [...read('docs/guide.js').matchAll(/\bword\('([^']+)'\s*,/g)]
+  for (const [, key] of [...labels, ...dynamic]) assert.ok(Object.hasOwn(controls, key), key)
+  for (const [key, [group, label, target, original, max]] of Object.entries(controls)) {
+    assert.ok(group && label && target && original && original.length <= max, key)
+    assert.doesNotMatch(key, /\.(?:id|href|url|link|divisor|flat|limit)$/)
+  }
+  for (const key of Object.keys(JSON.parse(read('docs/words.json')))) assert.ok(Object.hasOwn(controls, key), key)
+  for (const [name, items] of Object.entries({ games, terms })) {
+    for (const item of items) {
+      for (const field of ['name', 'short', 'aliases', 'title', 'first', 'second', 'example', 'text', 'ask', 'source']) {
+        if (!Object.hasOwn(item, field)) continue
+        const key = name + '.' + item.id + '.' + field
+        assert.equal(controls[key]?.[3], item[field], key)
+      }
+    }
+  }
 })

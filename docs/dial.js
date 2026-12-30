@@ -16,39 +16,58 @@ export function dialLabel(value) {
   return format(value)
 }
 
-export function bindDial(dial, onChange) {
+export function bindDial(dial, onChange, limits = []) {
   const tape = dial.querySelector('#tape')
-  const slots = Array.from({ length: 53 }, () => {
-    const tick = document.createElement('span')
-    tape.append(tick)
-    return tick
-  })
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+  const slots = []
   let value = 7000
   let drag
   let gap = 9
   let edge = 0
   let previous = ''
-  const draw = (raw, step) => {
+  let previousShift
+  let frame
+  let painted = false
+  function draw(raw, step) {
     const whole = Math.floor(raw / step)
     const key = whole + '/' + step + '/' + gap
+    const center = (slots.length - 1) / 2
+    const shift = Math.round((whole - raw / step) * gap * 100) / 100
+    if (previous === key && previousShift === shift) return
+    const span = Math.max(10, Math.min(22, center * .54))
     if (previous !== key) {
       slots.forEach((tick, i) => {
-        const n = whole + i - 26
-        const show = n >= 0 && n * step <= max
-        tick.hidden = !show
-        if (!show) return
-        tick.className = n % 10 === 0 ? 'major' : n % 5 === 0 ? 'mid' : ''
-        tick.textContent = n % 10 === 0 ? dialLabel(clamp(n * step)) : ''
-        tick.style.left = (i - 26) * gap + 'px'
+        const n = whole + i - center
+        const yen = n * step
+        tick.hidden = n < 0 || yen > max
+        if (tick.hidden) return
+        const major = n % 10 === 0
+        const type = major ? 'major' : n % 5 === 0 ? 'mid' : ''
+        if (tick.dataset.kind !== type) {
+          tick.dataset.kind = type
+          tick.className = type
+          tick.textContent = ''
+        }
+        tick.classList.toggle('limit', limits.includes(yen) && i !== center)
+        if (major) tick.textContent = dialLabel(clamp(yen))
       })
       previous = key
     }
-    const shift = (whole - raw / step) * gap
+    previousShift = shift
     tape.style.transform = 'translateX(' + shift + 'px)'
     slots.forEach((tick, i) => {
-      if (tick.classList.contains('major')) {
-        const offset = Math.abs((i - 26) * gap + shift)
-        tick.classList.toggle('partial', offset + gap * 3.2 > edge)
+      if (tick.hidden) return
+      const pos = i - center
+      const offset = Math.abs(pos + shift / gap)
+      const major = tick.dataset.kind === 'major'
+      const base = major ? .4 : tick.dataset.kind === 'mid' ? .277 : .17
+      const amount = Math.exp(-((offset / (span * .6)) ** 2))
+      const scale = base + (.93 - base) * amount
+      tick.style.setProperty('--rise', scale.toFixed(3))
+      if (major) {
+        const margin = Math.max(2.75, tick.textContent.length * .58)
+        tick.classList.toggle('partial', (offset + margin) * gap > edge)
+        tick.classList.toggle('center', offset < .5)
       }
     })
   }
@@ -56,16 +75,38 @@ export function bindDial(dial, onChange) {
     if (n != null) value = n
     dial.setAttribute('aria-valuenow', String(value))
     dial.setAttribute('aria-valuetext', format(value) + '円')
-    if (!drag) draw(value, tickStep(value))
+    if (!drag && slots.length) draw(value, tickStep(value))
   }
   function resize() {
     if (!dial.clientWidth) return
     const em = parseFloat(getComputedStyle(dial).fontSize)
     edge = dial.clientWidth / 2
-    gap = Math.max(em * 0.46, dial.clientWidth / 48)
+    gap = Math.max(em * .48, Math.min(12, dial.clientWidth / 48), dial.clientWidth / 144)
+    const radius = Math.ceil(edge / gap) + 2
+    const count = radius * 2 + 1
+    while (slots.length > count) slots.pop().remove()
+    while (slots.length < count) {
+      const tick = document.createElement('span')
+      slots.push(tick)
+      tape.append(tick)
+    }
+    slots.forEach((tick, i) => {
+      tick.style.left = (i - radius) * gap + 'px'
+      tick.style.setProperty('--order', Math.abs(i - radius) / radius)
+    })
+    previous = ''
     update(value)
+    if (!painted) {
+      painted = true
+      if (!still.matches) {
+        dial.classList.add('arrive')
+        setTimeout(() => dial.classList.remove('arrive'), 720)
+      }
+    }
   }
-  let frame
+  function engage() {
+    dial.classList.remove('arrive', 'snap')
+  }
   new ResizeObserver(() => {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(resize)
@@ -83,11 +124,13 @@ export function bindDial(dial, onChange) {
     }
     if (Object.hasOwn(moves, event.key)) {
       event.preventDefault()
+      engage()
       change(moves[event.key])
     }
   })
   dial.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !event.isPrimary || drag) return
+    engage()
     drag = { start: value, x: event.clientX, id: event.pointerId, step: tickStep(value), moved: false }
     dial.setPointerCapture(event.pointerId)
   })
@@ -108,6 +151,7 @@ export function bindDial(dial, onChange) {
       const offset = event.clientX - box.left - box.width / 2
       if (Math.abs(offset) > gap / 2) change(valueAt(drag.start, offset / gap, drag.step))
     }
+    dial.classList.add('snap')
     drag = undefined
     update(value)
   })
@@ -120,5 +164,8 @@ export function bindDial(dial, onChange) {
   }
   dial.addEventListener('pointercancel', cancel)
   dial.addEventListener('lostpointercapture', cancel)
+  dial.addEventListener('transitionend', event => {
+    if (event.target === tape) dial.classList.remove('snap')
+  })
   return update
 }

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>仲介ガイドの文面</title>
+  <link rel="stylesheet" href="editor.css">
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>仲介ガイドの文面</h1>
+    <div class="actions">
+      <button id="history">履歴</button>
+      <button id="save" disabled>PCに保存</button>
+      <button id="publish" class="primary" disabled>公開する</button>
+    </div>
+  </header>
+  <p id="status" role="status">文面を読み込んでいます。</p>
+  <main hidden>
+    <section aria-label="編集する文面">
+      <div class="chooser">
+        <label for="groups">表示場所</label>
+        <select id="groups"></select>
+        <label for="filter">文面を探す</label>
+        <input id="filter" type="search" autocomplete="off" placeholder="例　複数体">
+      </div>
+      <div id="fields"></div>
+    </section>
+    <section class="preview">
+      <div class="preview-title">
+        <h2>スマホでの表示</h2>
+        <button id="refresh">表示を更新</button>
+      </div>
+      <iframe id="preview" title="公開前のプレビュー" referrerpolicy="no-referrer"></iframe>
+    </section>
+  </main>
+  <dialog id="archive" aria-labelledby="past">
+    <form method="dialog">
+      <h2 id="past">保存前の文面に戻す</h2>
+      <p>選ぶと編集中の文面を入れ替えます。PCへの保存と公開は、内容を確認してから行えます。</p>
+      <div id="revisions"></div>
+      <button>閉じる</button>
+    </form>
+  </dialog>
+  <dialog id="approval" aria-labelledby="push-title">
+    <form method="dialog">
+      <h2 id="push-title">保存した文面を公開しますか？</h2>
+      <p>GitHubの仲介ガイドを更新します。公開される文面には、個人情報や連絡先を含めないでください。</p>
+      <div id="changes"></div>
+      <div class="actions">
+        <button>戻る</button><button type="button" id="confirm" class="primary">GitHubに反映</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
